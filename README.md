@@ -64,7 +64,15 @@ After low-count filtering, 17,199 genes were retained.
 | Significant genes (adjusted p-value < 0.05) | 4,100 |
 | Higher estimated expression in treated samples | 2,223 |
 | Higher estimated expression in untreated samples | 1,877 |
-GO enrichment term counts are generated from the cleaned one-to-one Entrez mapping and are reported in the current HTML analysis report. They should be interpreted using the exported mapping-coverage table rather than copied from an earlier annotation run.
+The final GO analysis used a cleaned one-to-one Ensembl-to-Entrez mapping. Ensembl IDs with multiple Entrez assignments and Entrez IDs shared by multiple Ensembl IDs were excluded before enrichment testing. The final mapping coverage was:
+
+| Gene set | Input Ensembl IDs | Mapped Ensembl IDs | Mapping rate | Unique Entrez IDs |
+|---|---:|---:|---:|---:|
+| Higher in treated | 2,223 | 2,083 | 93.70% | 2,083 |
+| Higher in untreated | 1,877 | 1,732 | 92.27% | 1,732 |
+| Background | 17,199 | 14,462 | 84.09% | 14,462 |
+
+The corrected GO analysis identified **342 enriched terms** in the treated-associated gene set and **197 enriched terms** in the untreated-associated gene set. The exact mapping and coverage tables are generated as `results/tables/clean_ensembl_entrez_mapping.csv` and `results/tables/GO_mapping_summary.csv`.
 
 Selected genes including `ACTA2`, `ROCK1`, `ROCK2`, `MYL9` and `VCL` showed higher estimated transcript abundance in treated samples. Five examined glucocorticoid-responsive genes (`DUSP1`, `KLF15`, `PER1`, `TSC22D3` and `CRISPLD2`) also had negative log2 fold changes under the untreated-versus-treated contrast.
 

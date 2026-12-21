@@ -52,6 +52,25 @@ pca_variance <- read.csv(
   "results/tables/PCA_variance.csv"
 )
 
+go_mapping_summary <- read.csv(
+  "results/tables/GO_mapping_summary.csv"
+)
+
+treated_mapping <- subset(
+  go_mapping_summary,
+  Gene_set == "Higher in treated"
+)
+
+untreated_mapping <- subset(
+  go_mapping_summary,
+  Gene_set == "Higher in untreated"
+)
+
+background_mapping_summary <- subset(
+  go_mapping_summary,
+  Gene_set == "Background"
+)
+
 # Calculate report summaries directly from the current result tables.
 n_significant <- nrow(sig_genes)
 n_higher_treated <- sum(sig_genes$log2FoldChange < 0, na.rm = TRUE)
@@ -169,9 +188,11 @@ Gene Ontology Biological Process (GO BP) enrichment analysis was performed using
 
 Enrichment analysis was conducted separately for genes with higher estimated expression in treated and untreated samples.
 
-Ensembl gene identifiers were mapped to Entrez Gene identifiers using the org.Hs.eg.db annotation database.
+Ensembl gene identifiers were mapped directly to Entrez Gene identifiers using the `org.Hs.eg.db` annotation database. The mapping was generated once from all genes retained after low-count filtering and then used consistently for both treatment-associated gene sets and the background universe.
 
-The filtered genes used in differential expression analysis provided the background gene universe.
+Ensembl identifiers with multiple Entrez assignments and Entrez identifiers associated with multiple Ensembl identifiers were excluded to retain unambiguous one-to-one mappings. The resulting mapping coverage is reported in the results and the exact mapping table is provided in `results/tables/clean_ensembl_entrez_mapping.csv`.
+
+The mapped set of genes retained after differential-expression filtering was used as the GO background universe. Entrez identifiers were made unique before enrichment analysis.
 
 The Benjamini-Hochberg method was used to adjust p-values for multiple testing.
 
@@ -253,6 +274,19 @@ Under the untreated-versus-treated contrast, these negative fold changes indicat
 The expression patterns are consistent with a glucocorticoid-associated transcriptional response. CRISPLD2 is particularly relevant to the biological context of the original airway smooth muscle study, while DUSP1, KLF15, PER1 and TSC22D3 provide additional examples of genes associated with glucocorticoid-responsive regulation.
 
 This analysis provides a biologically relevant consistency check. It should not be considered independent validation because the genes were examined within the same dataset used for differential expression testing.
+
+## Gene Identifier Mapping and Coverage
+
+The same cleaned one-to-one Ensembl-to-Entrez mapping was applied to each gene set and the background universe. Ambiguous relationships were excluded before enrichment testing.
+
+```{r mapping-coverage}
+knitr::kable(
+  go_mapping_summary,
+  caption = "Ensembl-to-Entrez identifier mapping coverage for the GO enrichment gene sets and background."
+)
+```
+
+The mapping percentages describe the proportion of input Ensembl identifiers retained after excluding unmapped and ambiguous relationships. The exact mapping table is available in the project results.
 
 ## Gene Ontology Enrichment
 

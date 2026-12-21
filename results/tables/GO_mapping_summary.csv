@@ -1,0 +1,4 @@
+"Gene_set","Input_Ensembl","Mapped_Ensembl","Unmapped_or_ambiguous","Mapping_percent","Unique_Entrez"
+"Higher in treated",2223,2083,140,93.7,2083
+"Higher in untreated",1877,1732,145,92.27,1732
+"Background",17199,14462,2737,84.09,14462

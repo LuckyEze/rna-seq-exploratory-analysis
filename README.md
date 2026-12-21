@@ -130,7 +130,7 @@ The runner executes package setup, data loading and validation, exploratory anal
 
 For step-by-step execution, run `00_setup.R`, `01_load_data.R`, `02_exploratory_analysis.R`, and `03_differential_expression_enrichment.R` in that order, then render `RNAseq_Project_Report.Rmd`.
 
-The setup script installs missing dependencies and records the local software environment in `results/tables/session_info.txt`. The exploratory analysis also saves PCA variance percentages to `results/tables/PCA_variance.csv`, which the report reads directly.
+The setup script installs missing dependencies and records the local software environment in `results/tables/session_info.txt`. The exploratory analysis saves PCA variance percentages to `results/tables/PCA_variance.csv`. The enrichment script saves mapping coverage and the exact one-to-one mapping used in `results/tables/GO_mapping_summary.csv` and `results/tables/clean_ensembl_entrez_mapping.csv`. The report reads these generated values directly.
 
 ## Limitations
 

@@ -26,6 +26,10 @@ The project uses R and Bioconductor to perform data inspection, exploratory visu
 
 The raw count matrix is loaded directly from the Bioconductor `airway` package. It is not duplicated in this repository.
 
+## Gene identifier mapping for GO analysis
+
+The GO workflow maps the filtered DESeq2 Ensembl gene identifiers directly to Entrez IDs using `org.Hs.eg.db`. Ambiguous relationships are excluded in both directions: Ensembl IDs linked to multiple Entrez IDs and Entrez IDs linked to multiple Ensembl IDs. The resulting one-to-one mapping is used consistently for both treatment-associated gene sets and the mapped background universe. Mapping coverage and the exact retained mappings are saved to `results/tables/GO_mapping_summary.csv` and `results/tables/clean_ensembl_entrez_mapping.csv`.
+
 ## Analysis workflow
 
 1. **Environment setup:** install and verify required CRAN and Bioconductor packages; record R and package-session information.
@@ -60,8 +64,7 @@ After low-count filtering, 17,199 genes were retained.
 | Significant genes (adjusted p-value < 0.05) | 4,100 |
 | Higher estimated expression in treated samples | 2,223 |
 | Higher estimated expression in untreated samples | 1,877 |
-| GO BP terms enriched in treated-associated gene set | 351 |
-| GO BP terms enriched in untreated-associated gene set | 211 |
+GO enrichment term counts are generated from the cleaned one-to-one Entrez mapping and are reported in the current HTML analysis report. They should be interpreted using the exported mapping-coverage table rather than copied from an earlier annotation run.
 
 Selected genes including `ACTA2`, `ROCK1`, `ROCK2`, `MYL9` and `VCL` showed higher estimated transcript abundance in treated samples. Five examined glucocorticoid-responsive genes (`DUSP1`, `KLF15`, `PER1`, `TSC22D3` and `CRISPLD2`) also had negative log2 fold changes under the untreated-versus-treated contrast.
 

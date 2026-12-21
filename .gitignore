@@ -1,7 +1,20 @@
+# R and RStudio working files
 .Rproj.user/
 .Rhistory
 .RData
 .Ruserdata
 .Renviron
+
+# Operating system files
 .DS_Store
 Thumbs.db
+
+# The airway dataset is installed through Bioconductor.
+# Keep this folder's explanatory README, but do not commit local raw/generated data.
+data/*
+!data/README.md
+
+# Temporary rendering and log files
+*.knit.md
+*.utf8.md
+*.log

@@ -176,36 +176,168 @@ cat("Higher in untreated:", nrow(untreated_genes), "\n")
 
 
 # 8. Map Ensembl IDs to Entrez IDs for GO analysis
+#
+# One consistent mapping is generated from all genes tested by DESeq2.
+# Ambiguous mappings are excluded in both directions:
+# - one Ensembl ID associated with multiple Entrez IDs;
+# - one Entrez ID associated with multiple Ensembl IDs.
+#
+# This produces a one-to-one mapping table for the treated set,
+# untreated set, and background universe.
 
-treated_entrez <- bitr(
-  treated_genes$gene_id,
-  fromType = "ENSEMBL",
-  toType = "ENTREZID",
-  OrgDb = org.Hs.eg.db
+background_gene_ids <- unique(rownames(dds))
+
+direct_mapping <- suppressWarnings(
+  bitr(
+    background_gene_ids,
+    fromType = "ENSEMBL",
+    toType = "ENTREZID",
+    OrgDb = org.Hs.eg.db
+  )
 )
 
-untreated_entrez <- bitr(
-  untreated_genes$gene_id,
-  fromType = "ENSEMBL",
-  toType = "ENTREZID",
-  OrgDb = org.Hs.eg.db
+direct_mapping <- unique(
+  direct_mapping[
+    !is.na(direct_mapping$ENSEMBL) &
+      !is.na(direct_mapping$ENTREZID) &
+      direct_mapping$ENSEMBL != "" &
+      direct_mapping$ENTREZID != "",
+    c("ENSEMBL", "ENTREZID"),
+    drop = FALSE
+  ]
 )
 
-background_entrez <- bitr(
-  rownames(dds),
-  fromType = "ENSEMBL",
-  toType = "ENTREZID",
-  OrgDb = org.Hs.eg.db
+if (nrow(direct_mapping) == 0) {
+  stop("No Ensembl-to-Entrez mappings were returned.")
+}
+
+# Identify Ensembl IDs with more than one Entrez assignment.
+ensembl_mapping_counts <- table(direct_mapping$ENSEMBL)
+
+ambiguous_ensembl <- names(
+  ensembl_mapping_counts[ensembl_mapping_counts > 1]
 )
 
-treated_ids <- unique(treated_entrez$ENTREZID)
-untreated_ids <- unique(untreated_entrez$ENTREZID)
-background_ids <- unique(background_entrez$ENTREZID)
+# Identify Entrez IDs linked to more than one Ensembl ID.
+entrez_mapping_counts <- table(direct_mapping$ENTREZID)
 
-cat("\nGene annotation mapping:\n")
-cat("Treated Entrez IDs:", length(treated_ids), "\n")
-cat("Untreated Entrez IDs:", length(untreated_ids), "\n")
-cat("Background Entrez IDs:", length(background_ids), "\n")
+ambiguous_entrez <- names(
+  entrez_mapping_counts[entrez_mapping_counts > 1]
+)
+
+# Retain only unambiguous one-to-one mapping relationships.
+clean_mapping <- direct_mapping[
+  !direct_mapping$ENSEMBL %in% ambiguous_ensembl &
+    !direct_mapping$ENTREZID %in% ambiguous_entrez,
+  ,
+  drop = FALSE
+]
+
+clean_mapping <- unique(clean_mapping)
+
+if (anyDuplicated(clean_mapping$ENSEMBL) > 0 ||
+    anyDuplicated(clean_mapping$ENTREZID) > 0) {
+  stop("The cleaned Ensembl-to-Entrez mapping is not one-to-one.")
+}
+
+if (nrow(clean_mapping) == 0) {
+  stop("No unambiguous Ensembl-to-Entrez mappings remain.")
+}
+
+# Save the exact mapping table used for enrichment.
+write.csv(
+  clean_mapping,
+  "results/tables/clean_ensembl_entrez_mapping.csv",
+  row.names = FALSE
+)
+
+# Calculate mapping coverage for each enrichment gene set.
+summarise_mapping <- function(gene_ids, group_name) {
+
+  gene_ids <- unique(as.character(gene_ids))
+
+  matched_rows <- clean_mapping[
+    clean_mapping$ENSEMBL %in% gene_ids,
+    ,
+    drop = FALSE
+  ]
+
+  mapped_ensembl <- unique(matched_rows$ENSEMBL)
+  unique_entrez <- unique(matched_rows$ENTREZID)
+
+  data.frame(
+    Gene_set = group_name,
+    Input_Ensembl = length(gene_ids),
+    Mapped_Ensembl = length(mapped_ensembl),
+    Unmapped_or_ambiguous = length(gene_ids) -
+      length(mapped_ensembl),
+    Mapping_percent = round(
+      100 * length(mapped_ensembl) / length(gene_ids),
+      2
+    ),
+    Unique_Entrez = length(unique_entrez)
+  )
+}
+
+mapping_summary <- rbind(
+  summarise_mapping(
+    treated_genes$gene_id,
+    "Higher in treated"
+  ),
+  summarise_mapping(
+    untreated_genes$gene_id,
+    "Higher in untreated"
+  ),
+  summarise_mapping(
+    background_gene_ids,
+    "Background"
+  )
+)
+
+write.csv(
+  mapping_summary,
+  "results/tables/GO_mapping_summary.csv",
+  row.names = FALSE
+)
+
+# Extract unique Entrez IDs using the same cleaned mapping table.
+treated_ids <- unique(
+  clean_mapping$ENTREZID[
+    clean_mapping$ENSEMBL %in% treated_genes$gene_id
+  ]
+)
+
+untreated_ids <- unique(
+  clean_mapping$ENTREZID[
+    clean_mapping$ENSEMBL %in% untreated_genes$gene_id
+  ]
+)
+
+background_ids <- unique(clean_mapping$ENTREZID)
+
+if (length(treated_ids) == 0 ||
+    length(untreated_ids) == 0 ||
+    length(background_ids) == 0) {
+  stop("One or more GO enrichment gene sets are empty after mapping.")
+}
+
+if (length(intersect(treated_ids, untreated_ids)) > 0) {
+  stop("Treated and untreated Entrez gene sets unexpectedly overlap.")
+}
+
+if (!all(c(treated_ids, untreated_ids) %in% background_ids)) {
+  stop("A test gene is missing from the mapped background universe.")
+}
+
+cat("\nEnsembl-to-Entrez mapping summary:\n")
+print(mapping_summary)
+
+cat("\nAmbiguous Ensembl IDs excluded:", length(ambiguous_ensembl), "\n")
+cat("Entrez IDs shared by multiple Ensembl IDs excluded:",
+    length(ambiguous_entrez), "\n")
+cat("Unique treated Entrez IDs:", length(treated_ids), "\n")
+cat("Unique untreated Entrez IDs:", length(untreated_ids), "\n")
+cat("Unique background Entrez IDs:", length(background_ids), "\n")
 
 
 # 9. GO Biological Process enrichment

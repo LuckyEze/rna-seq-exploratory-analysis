@@ -101,7 +101,8 @@ rna-seq-exploratory-analysis/
 │   ├── 00_setup.R
 │   ├── 01_load_data.R
 │   ├── 02_exploratory_analysis.R
-│   └── 03_differential_expression_enrichment.R
+│   ├── 03_differential_expression_enrichment.R
+│   └── 99_run_all.R
 ├── results/
 │   ├── figures/
 │   └── tables/
@@ -119,18 +120,17 @@ The project was developed with R 4.6.1, Bioconductor 3.24 and RStudio on Windows
 1. Install R and RStudio.
 2. Clone this repository.
 3. Open `rna-seq-exploratory-analysis.Rproj` in RStudio.
-4. Run the scripts from the project root, in this order:
+4. From the project root, run the complete workflow with one command:
 
 ```r
-source("scripts/00_setup.R")
-source("scripts/01_load_data.R")
-source("scripts/02_exploratory_analysis.R")
-source("scripts/03_differential_expression_enrichment.R")
+source("scripts/99_run_all.R")
 ```
 
-5. Render `RNAseq_Project_Report.Rmd` from RStudio after the analysis scripts have generated the tables and figures.
+The runner executes package setup, data loading and validation, exploratory analysis, differential expression, GO enrichment, and HTML report rendering in the correct order. It overwrites the project's generated figures, tables and HTML report.
 
-The setup script installs missing dependencies and records the local software environment in `results/tables/session_info.txt`.
+For step-by-step execution, run `00_setup.R`, `01_load_data.R`, `02_exploratory_analysis.R`, and `03_differential_expression_enrichment.R` in that order, then render `RNAseq_Project_Report.Rmd`.
+
+The setup script installs missing dependencies and records the local software environment in `results/tables/session_info.txt`. The exploratory analysis also saves PCA variance percentages to `results/tables/PCA_variance.csv`, which the report reads directly.
 
 ## Limitations
 

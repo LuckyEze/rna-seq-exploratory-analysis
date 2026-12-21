@@ -135,7 +135,7 @@ The original dataset contained 63,677 genes across eight samples.
 
 Raw gene-level count data were extracted from the dataset. Genes with fewer than 10 counts in at least two samples were removed to reduce the influence of very low-count features.
 
-Following filtering, 17,199 genes remained for downstream analysis.
+Following filtering, `r nrow(de_results)` genes remained for downstream analysis.
 
 The DESeq2 package was used to estimate size factors, estimate gene-wise dispersions and perform differential expression analysis.
 
@@ -187,7 +187,7 @@ A separate set of five genes associated with glucocorticoid responses was also e
 
 ## Sample and Gene Overview
 
-The original dataset contained 63,677 genes and eight samples. Following low-count filtering, 17,199 genes remained.
+The original dataset contained 63,677 genes and eight samples. Following low-count filtering, `r nrow(de_results)` genes remained.
 
 The samples consisted of four dexamethasone-treated and four untreated observations representing four airway smooth muscle cell lines.
 
@@ -320,7 +320,7 @@ The selected genes generally showed higher relative expression in dexamethasone-
 
 This exploratory analysis identified substantial differences in gene expression between dexamethasone-treated and untreated human airway smooth muscle cells.
 
-The differential expression results showed that 4,100 genes met the adjusted p-value threshold of 0.05. Both treatment-associated increases and decreases in estimated transcript abundance were observed.
+The differential expression results showed that `r n_significant` genes met the adjusted p-value threshold of 0.05. Both treatment-associated increases and decreases in estimated transcript abundance were observed.
 
 The volcano plot demonstrated the distribution of these changes across the transcriptome. The examination of five selected glucocorticoid-responsive genes showed that all five had significantly higher estimated transcript abundance in treated samples. This provides a useful consistency check for the observed treatment-associated transcriptional response.
 

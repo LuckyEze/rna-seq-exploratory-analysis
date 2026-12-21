@@ -531,6 +531,13 @@ volcano_plot <- ggplot(
     size = 3.5,
     max.overlaps = Inf
   ) +
+  scale_colour_manual(
+    values = c(
+      "Higher in treated" = "#E76F51",
+      "Higher in untreated" = "#277DA1",
+      "Not significant" = "#B8C0CC"
+    )
+  ) +
   labs(
     title = "Differential Gene Expression Following Dexamethasone Exposure",
     subtitle = "DESeq2 analysis of human airway smooth muscle cells",

@@ -106,8 +106,25 @@ pca_data <- plotPCA(
   returnData = TRUE
 )
 
-percent_var <- round(
-  100 * attr(pca_data, "percentVar")
+percent_var_raw <- 100 * attr(pca_data, "percentVar")
+percent_var <- round(percent_var_raw)
+
+# Save exact PCA variance values for the reproducible report.
+dir.create(
+  "results/tables",
+  recursive = TRUE,
+  showWarnings = FALSE
+)
+
+pca_variance <- data.frame(
+  principal_component = c("PC1", "PC2"),
+  percent_variance = round(percent_var_raw[1:2], 2)
+)
+
+write.csv(
+  pca_variance,
+  "results/tables/PCA_variance.csv",
+  row.names = FALSE
 )
 
 # 8. Create and save the PCA plot.

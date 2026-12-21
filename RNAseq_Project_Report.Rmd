@@ -1,7 +1,7 @@
 ---
 title: "Exploratory RNA-seq Analysis of Airway Smooth Muscle Cells"
 author: "Eze Ikechukwu Lucky"
-date: "2026-12-19"
+date: "2026-12-21"
 output:
   html_document:
     toc: true
@@ -48,6 +48,17 @@ sample_metadata <- read.csv(
   "results/tables/sample_metadata.csv"
 )
 
+pca_variance <- read.csv(
+  "results/tables/PCA_variance.csv"
+)
+
+# Calculate report summaries directly from the current result tables.
+n_significant <- nrow(sig_genes)
+n_higher_treated <- sum(sig_genes$log2FoldChange < 0, na.rm = TRUE)
+n_higher_untreated <- sum(sig_genes$log2FoldChange > 0, na.rm = TRUE)
+n_go_treated <- nrow(treated_go)
+n_go_untreated <- nrow(untreated_go)
+
 # Identify the treated-to-untreated ratio column
 ratio_col <- grep(
   "^treated",
@@ -82,7 +93,7 @@ Glucocorticoids influence gene expression through glucocorticoid receptor-mediat
 
 This study presents an exploratory differential expression and functional enrichment analysis of human airway smooth muscle RNA-seq data using the Bioconductor `airway` dataset. The analysis was conducted in R using DESeq2 and clusterProfiler.
 
-The dataset comprised eight samples representing four cell lines, with one dexamethasone-treated and one untreated sample from each cell line. After low-count filtering, 17,199 genes were retained. Differential expression analysis identified 4,100 genes with adjusted p-values below 0.05. Of these, 2,223 had higher estimated transcript abundance in treated samples, while 1,877 had higher estimated transcript abundance in untreated samples.
+The dataset comprised eight samples representing four cell lines, with one dexamethasone-treated and one untreated sample from each cell line. After low-count filtering, `r nrow(de_results)` genes were retained. Differential expression analysis identified `r n_significant` genes with adjusted p-values below 0.05. Of these, `r n_higher_treated` had higher estimated transcript abundance in treated samples, while `r n_higher_untreated` had higher estimated transcript abundance in untreated samples.
 
 Gene Ontology enrichment identified biological processes associated with hormone responses, actin filament organisation, cell adhesion and other cellular functions. Examination of selected genes highlighted transcriptional differences involving smooth muscle structure, cytoskeletal regulation and calcium handling.
 
@@ -196,18 +207,18 @@ The transformed expression distributions were broadly comparable across samples,
 knitr::include_graphics("results/figures/PCA_plot.png")
 ```
 
-The first principal component explained 42% of the observed variation, while the second explained 26%. Together, they accounted for 68% of the total variation.
+The first principal component explained `r sprintf("%.1f%%", pca_variance$percent_variance[1])` of the observed variation, while the second explained `r sprintf("%.1f%%", pca_variance$percent_variance[2])`. Together, they accounted for `r sprintf("%.1f%%", sum(pca_variance$percent_variance[1:2]))` of the total variation.
 
 The PCA plot showed separation between treatment groups, suggesting that dexamethasone treatment was associated with differences in gene expression profiles. Cell-line differences were also considered in the downstream statistical model.
 
 ## Differential Expression
 
-Differential expression analysis identified 4,100 genes with adjusted p-values below 0.05.
+Differential expression analysis identified `r n_significant` genes with adjusted p-values below 0.05.
 
 Of these:
 
-- 2,223 genes had higher estimated expression in dexamethasone-treated samples.
-- 1,877 genes had higher estimated expression in untreated samples.
+- `r n_higher_treated` genes had higher estimated expression in dexamethasone-treated samples.
+- `r n_higher_untreated` genes had higher estimated expression in untreated samples.
 
 These results indicate substantial transcriptional differences between the two experimental conditions.
 
@@ -247,7 +258,7 @@ This analysis provides a biologically relevant consistency check. It should not 
 
 ### Genes with Higher Expression in Treated Samples
 
-A total of 351 enriched GO Biological Process terms were identified for genes with higher estimated expression in dexamethasone-treated samples.
+A total of `r n_go_treated` enriched GO Biological Process terms were identified for genes with higher estimated expression in dexamethasone-treated samples.
 
 ```{r go-treated, out.width="90%", fig.cap="Top enriched Gene Ontology Biological Process terms among genes with higher estimated expression in dexamethasone-treated samples."}
 knitr::include_graphics("results/figures/GO_treated.png")
@@ -259,7 +270,7 @@ These terms point to biological processes associated with cellular signalling, c
 
 ### Genes with Higher Expression in Untreated Samples
 
-A total of 211 enriched GO Biological Process terms were identified for genes with higher estimated expression in untreated samples.
+A total of `r n_go_untreated` enriched GO Biological Process terms were identified for genes with higher estimated expression in untreated samples.
 
 ```{r go-untreated, out.width="90%", fig.cap="Top enriched Gene Ontology Biological Process terms among genes with higher estimated expression in untreated samples."}
 knitr::include_graphics("results/figures/GO_untreated.png")
@@ -343,7 +354,7 @@ Several limitations should be considered when interpreting the findings.
 
 This project demonstrates an exploratory RNA-seq analysis of human airway smooth muscle cells exposed to dexamethasone.
 
-The analysis identified 4,100 significantly differentially expressed genes and enriched biological processes associated with hormone responses, cytoskeletal organisation, cell adhesion and other cellular functions.
+The analysis identified `r n_significant` significantly differentially expressed genes and enriched biological processes associated with hormone responses, cytoskeletal organisation, cell adhesion and other cellular functions.
 
 The selected gene analysis highlighted transcriptional differences involving genes associated with smooth muscle structure, calcium handling and cellular signalling. Five selected glucocorticoid-responsive genes also showed higher estimated transcript abundance in treated samples.
 
@@ -355,7 +366,7 @@ Further research involving larger datasets and experimental validation would be 
 
 The analysis used the publicly available `airway` dataset distributed through Bioconductor. The dataset is associated with Gene Expression Omnibus accession GSE52778.
 
-The analysis scripts, processed result tables and visualisations are organised within the project directory. A public repository link can be added here when the project is uploaded to GitHub.
+The analysis scripts, processed result tables and visualisations are available in the public GitHub repository: [LuckyEze/rna-seq-exploratory-analysis](https://github.com/LuckyEze/rna-seq-exploratory-analysis). The raw count data are obtained from the Bioconductor `airway` package and are not duplicated in the repository.
 
 # References
 

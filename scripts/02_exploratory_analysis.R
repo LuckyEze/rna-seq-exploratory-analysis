@@ -1,50 +1,74 @@
-
 # ============================================================
 # 02_exploratory_analysis.R
-# Exploratory RNA-seq analysis of airway smooth muscle cells
+# Exploratory RNA-seq analysis of airway smooth muscle cells.
+# Run after 00_setup.R and 01_load_data.R.
 # ============================================================
 
-# 1. Load required packages
+# 1. Check and load required packages.
+required_packages <- c(
+  "airway",
+  "SummarizedExperiment",
+  "DESeq2",
+  "ggplot2"
+)
+
+missing_packages <- required_packages[
+  !vapply(
+    required_packages,
+    requireNamespace,
+    logical(1),
+    quietly = TRUE
+  )
+]
+
+if (length(missing_packages) > 0) {
+  stop(
+    "Run scripts/00_setup.R first. Missing packages: ",
+    paste(missing_packages, collapse = ", ")
+  )
+}
+
 library(airway)
 library(SummarizedExperiment)
 library(DESeq2)
 library(ggplot2)
 
-# 2. Load the airway dataset
+# 2. Load the dataset and create the DESeq2 object.
 data("airway", package = "airway")
-
-# Restore the experiment object
 se <- airway
 
-# 3. Create a DESeq2 dataset
-# Account for differences between cell lines and treatment
 dds <- DESeqDataSet(
   se,
   design = ~ cell + dex
 )
 
-# 4. Remove genes with very low read counts
+# 3. Apply the same low-count filter used in the DE analysis.
 keep <- rowSums(counts(dds) >= 10) >= 2
 dds <- dds[keep, ]
 
 cat("Genes retained after filtering:", nrow(dds), "\n")
 cat("Number of samples:", ncol(dds), "\n")
 
-# 5. Apply variance-stabilising transformation
-# This transformation is for exploratory visualisation.
+# 4. Apply VST for exploratory visualisation.
+# blind = TRUE makes this transformation independent of the design.
 vsd <- vst(dds, blind = TRUE)
-
-# Extract transformed expression values
 vst_counts <- assay(vsd)
 
-# 6. Create the figures folder if it does not exist
+# 5. Create the figures directory.
 dir.create(
   "results/figures",
   recursive = TRUE,
   showWarnings = FALSE
 )
 
-# 7. Plot and save the VST expression boxplot
+# 6. Save the VST expression distribution plot.
+sample_treatment <- as.character(colData(dds)$dex)
+sample_colours <- ifelse(
+  sample_treatment == "trt",
+  "#E76F51",
+  "#277DA1"
+)
+
 png(
   "results/figures/VST_boxplot.png",
   width = 2400,
@@ -58,27 +82,35 @@ boxplot(
   vst_counts,
   las = 2,
   outline = FALSE,
-  col = "darkorange",
+  col = sample_colours,
   main = "Gene Expression Distribution After VST",
   xlab = "Biological Samples",
   ylab = "Variance-Stabilised Expression"
 )
 
+legend(
+  "topright",
+  legend = c("Dexamethasone-treated", "Untreated"),
+  fill = c("#E76F51", "#277DA1"),
+  border = NA,
+  bty = "n",
+  cex = 0.85
+)
+
 dev.off()
 
-# 8. Perform principal component analysis
+# 7. Perform PCA using the variance-stabilised counts.
 pca_data <- plotPCA(
   vsd,
   intgroup = c("dex", "cell"),
   returnData = TRUE
 )
 
-# Calculate the percentage of variance explained
 percent_var <- round(
   100 * attr(pca_data, "percentVar")
 )
 
-# 9. Create the PCA plot
+# 8. Create and save the PCA plot.
 pca_plot <- ggplot(
   pca_data,
   aes(
@@ -89,6 +121,16 @@ pca_plot <- ggplot(
   )
 ) +
   geom_point(size = 4) +
+  scale_colour_manual(
+    values = c(
+      trt = "#E76F51",
+      untrt = "#277DA1"
+    ),
+    labels = c(
+      trt = "Dexamethasone-treated",
+      untrt = "Untreated"
+    )
+  ) +
   labs(
     title = "PCA of Airway Smooth Muscle RNA-seq Samples",
     x = paste0("PC1: ", percent_var[1], "% variance"),
@@ -100,7 +142,6 @@ pca_plot <- ggplot(
 
 print(pca_plot)
 
-# 10. Save the PCA plot
 ggsave(
   "results/figures/PCA_plot.png",
   plot = pca_plot,
@@ -109,6 +150,8 @@ ggsave(
   dpi = 300
 )
 
-# 11. Confirm completion
+cat("\nPCA variance explained:\n")
+cat("PC1:", percent_var[1], "%\n")
+cat("PC2:", percent_var[2], "%\n")
 cat("\nExploratory analysis completed successfully.\n")
 cat("Figures saved in results/figures/\n")

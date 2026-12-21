@@ -126,22 +126,29 @@ rna-seq-exploratory-analysis/
 
 ## Reproducing the analysis
 
-The project was developed with R 4.6.1, Bioconductor 3.24 and RStudio on Windows 11.
+The project was developed with R 4.6.1, Bioconductor 3.24, renv 1.3.1 and RStudio on Windows 11. The repository includes an `renv.lock` file that records the package environment.
 
-1. Install R and RStudio.
+1. Install R 4.6.1 and RStudio.
 2. Clone this repository.
 3. Open `rna-seq-exploratory-analysis.Rproj` in RStudio.
-4. From the project root, run the complete workflow with one command:
+4. Restore the recorded package environment from the RStudio Console:
+
+```r
+renv::restore()
+renv::status()
+```
+
+5. From the project root, run the complete workflow:
 
 ```r
 source("scripts/99_run_all.R")
 ```
 
-The runner executes package setup, data loading and validation, exploratory analysis, differential expression, GO enrichment, and HTML report rendering in the correct order. It overwrites the project's generated figures, tables and HTML report.
+The runner loads the Bioconductor `airway` dataset, validates the sample metadata, performs exploratory analysis, differential expression and GO enrichment, and renders the HTML report. The raw dataset is obtained through the installed `airway` package; a separate raw-data download is not required.
 
-For step-by-step execution, run `00_setup.R`, `01_load_data.R`, `02_exploratory_analysis.R`, and `03_differential_expression_enrichment.R` in that order, then render `RNAseq_Project_Report.Rmd`.
+The runner overwrites the project's generated figures, tables and HTML report. For step-by-step execution, run `00_setup.R`, `01_load_data.R`, `02_exploratory_analysis.R`, and `03_differential_expression_enrichment.R` in that order, then render `RNAseq_Project_Report.Rmd`.
 
-The setup script installs missing dependencies and records the local software environment in `results/tables/session_info.txt`. The exploratory analysis saves PCA variance percentages to `results/tables/PCA_variance.csv`. The enrichment script saves mapping coverage and the exact one-to-one mapping used in `results/tables/GO_mapping_summary.csv` and `results/tables/clean_ensembl_entrez_mapping.csv`. The report reads these generated values directly.
+The setup script records the local software environment in `results/tables/session_info.txt`. The exploratory analysis saves PCA variance percentages to `results/tables/PCA_variance.csv`. The enrichment script saves mapping coverage and the exact one-to-one mapping used in `results/tables/GO_mapping_summary.csv` and `results/tables/clean_ensembl_entrez_mapping.csv`. The report reads these generated values directly.
 
 ## Limitations
 

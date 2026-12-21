@@ -224,7 +224,7 @@ These results indicate substantial transcriptional differences between the two e
 
 ### Volcano Plot
 
-```{r volcano-plot, out.width="90%", fig.cap="Volcano plot showing differential gene expression following dexamethasone exposure. Pink points represent genes with higher estimated expression in treated samples, green points represent genes with higher expression in untreated samples, and blue points represent genes that did not meet the adjusted p-value threshold of 0.05."}
+```{r volcano-plot, out.width="90%", fig.cap="Volcano plot showing differential gene expression following dexamethasone exposure. Coral points represent genes with higher estimated expression in treated samples, blue points represent genes with higher estimated expression in untreated samples, and grey points represent genes that did not meet the adjusted p-value threshold of 0.05."}
 knitr::include_graphics("results/figures/volcano_plot.png")
 ```
 

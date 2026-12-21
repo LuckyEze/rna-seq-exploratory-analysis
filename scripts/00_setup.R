@@ -1,25 +1,36 @@
-
 # ============================================================
 # 00_setup.R
-# RNA-seq Project: Package Setup and Verification
+# RNA-seq project: package installation and environment check
+# Run this script first, from the project root directory.
 # ============================================================
 
-# 1. Set CRAN repository
+# 1. Confirm that the project root is the working directory.
+if (!file.exists("rna-seq-exploratory-analysis.Rproj") ||
+    !dir.exists("scripts")) {
+  stop(
+    "Open rna-seq-exploratory-analysis.Rproj in RStudio, ",
+    "then run this script from the project root."
+  )
+}
+
+# 2. Set the CRAN repository.
 options(repos = c(CRAN = "https://cloud.r-project.org"))
 
-# 2. Install BiocManager if it is not available
+# 3. Install BiocManager if it is not available.
 if (!requireNamespace("BiocManager", quietly = TRUE)) {
   install.packages("BiocManager")
 }
 
-# 3. Define required CRAN packages
+# 4. Define required CRAN packages.
 cran_packages <- c(
   "ggplot2",
   "ggrepel",
-  "pheatmap"
+  "pheatmap",
+  "knitr",
+  "rmarkdown"
 )
 
-# 4. Install missing CRAN packages only
+# 5. Install missing CRAN packages only.
 missing_cran <- cran_packages[
   !vapply(
     cran_packages,
@@ -33,7 +44,7 @@ if (length(missing_cran) > 0) {
   install.packages(missing_cran)
 }
 
-# 5. Define required Bioconductor packages
+# 6. Define required Bioconductor packages.
 bioc_packages <- c(
   "airway",
   "SummarizedExperiment",
@@ -44,7 +55,7 @@ bioc_packages <- c(
   "enrichplot"
 )
 
-# 6. Install missing Bioconductor packages only
+# 7. Install missing Bioconductor packages only.
 missing_bioc <- bioc_packages[
   !vapply(
     bioc_packages,
@@ -62,11 +73,8 @@ if (length(missing_bioc) > 0) {
   )
 }
 
-# 7. Check availability of all required packages
-all_packages <- c(
-  cran_packages,
-  bioc_packages
-)
+# 8. Verify all required packages.
+all_packages <- c(cran_packages, bioc_packages)
 
 package_status <- vapply(
   all_packages,
@@ -78,85 +86,42 @@ package_status <- vapply(
 cat("\n====================================\n")
 cat("RNA-seq PROJECT: PACKAGE CHECK\n")
 cat("====================================\n\n")
-
 print(package_status)
 
-# 8. Stop if any required package is missing
 if (!all(package_status)) {
+  missing_packages <- names(package_status)[!package_status]
   stop(
-    "Some required packages are missing. ",
-    "Check the installation messages above."
+    "The following packages are still missing: ",
+    paste(missing_packages, collapse = ", "),
+    ". Review the installation messages and run the setup script again."
   )
 }
 
+# 9. Create the results directory for reproducibility information.
+dir.create(
+  "results/tables",
+  recursive = TRUE,
+  showWarnings = FALSE
+)
+
+# 10. Record the software environment.
+session_file <- "results/tables/session_info.txt"
+
+session_lines <- capture.output({
+  cat("RNA-seq project software environment\n")
+  cat("=====================================\n\n")
+  cat("R version:\n")
+  print(R.version.string)
+  cat("\nBioconductor version:\n")
+  print(BiocManager::version())
+  cat("\nSession information:\n")
+  print(sessionInfo())
+})
+
+writeLines(session_lines, session_file)
+
 cat("\nAll required packages are available.\n")
-
-# 9. Display R and package environment information
-cat("\n====================================\n")
-cat("R SESSION INFORMATION\n")
-cat("====================================\n\n")
-
-cat("R version:\n")
-print(R.version.string)
-
-cat("\nBioconductor version:\n")
-print(BiocManager::version())
-
-cat("\nLoaded session information:\n")
-sessionInfo()
-
-# 10. Completion message
+cat("R and package information saved to: ", session_file, "\n", sep = "")
 cat("\n====================================\n")
 cat("SETUP COMPLETED SUCCESSFULLY\n")
 cat("====================================\n")
-file.edit("scripts/03_differential_expression_enrichment.R")
-
-
-grep(
-  "top_10_highly_expressed_genes",
-  c(
-    readLines("README.md"),
-    readLines("RNAseq_Project_Report.Rmd")
-  ),
-  value = TRUE
-)
-
-top_genes <- read.csv(
-  "results/tables/top_10_highly_expressed_genes.csv"
-)
-
-print(head(top_genes))
-print(names(top_genes))
-
-
-dim(top_genes)
-
-head(top_genes[, 1:5])
-
-head(rownames(top_genes))
-
-
-class(top_genes)
-length(top_genes)
-str(top_genes, max.level = 1)
-
-grep(
-  "top_10_highly_expressed_genes",
-  readLines("scripts/03_differential_expression_enrichment.R"),
-  value = TRUE
-)
-
-grep(
-  "top_10_highly_expressed_genes",
-  readLines("scripts/02_exploratory_analysis.R"),
-  value = TRUE
-)
-for (f in list.files("scripts", pattern = "\\.R$", full.names = TRUE)) {
-  cat("\nChecking:", f, "\n")
-  print(grep(
-    "top_10_highly_expressed_genes",
-    readLines(f, warn = FALSE),
-    value = TRUE
-  ))
-}
-
